@@ -341,6 +341,34 @@ namespace CanoeShelf
         }
     }
 
+    /// <summary>
+    /// A six digit code is only worth something when it cannot be tried often. Somebody in between could start over
+    /// until the codes on both screens match, and hang up before anything shows here. So every start counts, whoever
+    /// makes it, until a person here answers one.
+    /// </summary>
+    class Tries
+    {
+        public const int Max = 5, Minutes = 10;
+        readonly Queue<long> starts = new Queue<long>();
+        bool told;
+
+        /// <summary>True when one more is fine. Tell is true once, when it stops being fine.</summary>
+        public bool Another(out bool tell)
+        {
+            lock (starts)
+            {
+                while (starts.Count > 0 && Clock.Ms - starts.Peek() > Minutes * 60000L) { starts.Dequeue(); told = false; }
+                bool fine = starts.Count < Max;
+                if (fine) starts.Enqueue(Clock.Ms);
+                tell = !fine && !told;
+                if (tell) told = true;
+                return fine;
+            }
+        }
+
+        public void Answered() { lock (starts) { starts.Clear(); told = false; } }
+    }
+
     static class Clock
     {
         static readonly System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew();

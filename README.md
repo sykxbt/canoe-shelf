@@ -62,7 +62,7 @@ If the other PC does not appear, use **Add by address** with the address at the 
 ## Privacy and security
 
 - Files go directly between the two PCs over an encrypted connection (TLS 1.2). The app's own code contacts nothing on the internet. Its window runs in Edge or Chrome, which may make background connections of their own.
-- Each PC has its own certificate, made on first start. Once you have compared the code, the other PC is recognised by that certificate, not by its name.
+- Each PC has its own certificate, made on first start. Once you have compared the code, the other PC is recognised by that certificate, not by its name. After five tries that nobody answers, new PCs have to wait ten minutes, so nobody can start over until the codes happen to match.
 - A PC you allow can see what is in the folders you added, add files to the Plex folders, and move downloads there. It cannot reach any other folder. To take this back, open **Allowed PCs** and click **Remove**.
 - **While it runs, the app announces your PC's name to the local network**, so the other PC can find it. On public Wi-Fi, quit it from the tray.
 - Settings are in `%LOCALAPPDATA%\CanoeShelf`. Delete that folder to forget everything.

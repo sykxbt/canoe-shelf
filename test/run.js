@@ -244,6 +244,15 @@ async function main() {
   assert.equal(walk(movies).files.length, count); assert(!fs.existsSync(path.join(root, 'evil.txt'))); ok('paths that climb out and reserved names are refused, even from an allowed PC');
   r = await send(a, peerB, T, walk(bigDir)); await a.until(r.tid, (q) => q.moved > 5e6 || over(q)); const idA = (await b.api('state')).transfers.find((q) => q.tid === r.tid).peerId;
   await b.api('revoke', { id: idA }); await r.finished; assert.notEqual((await a.until(r.tid, over)).state, 'done'); assert.equal((await a.api('folders', { peer: peerB })).need, 'pair'); await wait(500); assert(!fs.existsSync(path.join(tv, '.canoe-incoming')) && !fs.existsSync(path.join(tv, 'big (2).mkv'))); ok('taking the permission back stops a transfer at once');
+
+  // Starting over until the codes match.
+  const vain = async () => { const q = await stranger(48202); q.send({ op: 'pair', v: 1, name: 'x', port: 0, commit: 'a'.repeat(64) }); const z = await q.read(); q.s.destroy(); return z; };
+  await pair(true, false, false); for (let i = 0; i < 4; i++) assert.equal((await vain()).ok, true);
+  await pair(true, false, false); for (let i = 0; i < 5; i++) assert.equal((await vain()).ok, true); ok('an answer from a person starts the count again');
+  for (let i = 0; i < 5; i++) { const z = await vain(); assert.equal(z.ok, false); assert.equal(z.nonce, undefined); assert.match(z.error, /Too many tries/); }
+  assert.match((await a.api('pair', { peer: peerB })).error, /Too many tries/); assert.deepEqual((await b.api('state')).pairings, []); ok('starting over until the codes match is cut off after five tries');
+  assert.equal((await c.api('folders', { peer: peerB })).error, undefined); ok('and a PC that was connected before notices nothing');
+
   await b.api('removefolder', { id: M }); assert(fs.existsSync(path.join(movies, 'big.mkv'))); ok('taking a folder off the list leaves its files alone');
 }
 

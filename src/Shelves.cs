@@ -34,6 +34,7 @@ namespace CanoeShelf
         readonly Dictionary<string, Move> moves = new Dictionary<string, Move>();
         readonly List<Pairing> pairings = new List<Pairing>();
         static readonly object stagingGate = new object();
+        readonly Tries tries = new Tries();
 
         static bool IsTid(string s) { return System.Text.RegularExpressions.Regex.IsMatch(s, "^[0-9a-f]{32}$"); }
         static Obj Ask(string op) { return new Obj().Set("op", op).Set("v", Version); }
@@ -103,6 +104,7 @@ namespace CanoeShelf
             {
                 var p = pairings.FirstOrDefault(x => x.Id == id);
                 if (p == null || p.Answered.WaitOne(0)) return;
+                if (p.Incoming) tries.Answered();
                 p.Yes = yes;
                 p.Answered.Set();
             }
@@ -149,6 +151,13 @@ namespace CanoeShelf
         {
             var name = peers.NameOf(w.PeerId);
             lock (config.Folders) if (config.Folders.Count == 0) { Refuse(w, "Add a folder on " + Environment.MachineName + " first, under This PC"); return; }
+            bool tell;
+            if (!tries.Another(out tell))
+            {
+                if (tell) Notify("Too many tries to connect to this PC", "New PCs have to wait " + Tries.Minutes + " minutes. If this was not you, someone on your network may be trying to get in.");
+                Refuse(w, "Too many tries. Wait " + Tries.Minutes + " minutes, then try again");
+                return;
+            }
             var p = new Pairing { PeerId = w.PeerId, PeerName = name, Incoming = true };
             var commit = Json.Str(m, "commit");
             var nonce = Util.RandomHex(32);
