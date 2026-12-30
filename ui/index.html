@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<title>Canoe Shelf</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<aside id="side">
+  <h1>Canoe <span>Shelf</span></h1>
+  <nav id="peers" aria-label="PCs on this network"></nav>
+  <button id="addBtn" class="sub" type="button">Add by address</button>
+  <form id="addForm" hidden>
+    <label class="cap" for="addr">Address of the other PC</label>
+    <input id="addr" type="text" placeholder="192.168.1.20" autocomplete="off" spellcheck="false">
+    <div class="acts"><button class="btn go" type="submit">Connect</button><button class="btn" type="button" id="addCancel">Cancel</button></div>
+    <p id="addErr" class="err" role="alert"></p>
+  </form>
+  <div class="grow"></div>
+  <button id="me" type="button">
+    <span id="meName"></span>
+    <span class="cap"><span>This PC</span> <b id="meIp"></b></span>
+    <span id="meInfo"></span>
+  </button>
+</aside>
+
+<main>
+  <header id="stats">
+    <span class="st"><i>On</i><b id="sTo">–</b></span>
+    <span class="st"><i>Link</i><b id="sLink">–</b></span>
+    <span class="st"><i>Speed</i><b id="sSpeed">–</b></span>
+    <span class="st"><i>Time left</i><b id="sLeft">–</b></span>
+  </header>
+
+  <section id="drop">
+    <canvas id="art" aria-hidden="true"></canvas>
+    <div id="dropText">
+      <h2 id="title"></h2>
+      <p id="sub"></p>
+      <div id="tiles"></div>
+      <div class="acts" id="acts">
+        <button class="btn go" id="pair" type="button">Connect</button>
+        <button class="btn go" id="addLibrary" type="button">Add Plex folder</button>
+        <button class="btn" id="addInbox" type="button">Add downloads folder</button>
+      </div>
+    </div>
+    <input id="inFiles" type="file" multiple hidden>
+    <input id="inFolder" type="file" webkitdirectory hidden>
+  </section>
+
+  <section id="log">
+    <div class="bar" id="tabs" role="tablist"></div>
+    <div class="bar" id="tools" hidden></div>
+    <div id="rows" class="list"></div>
+    <div id="items" class="list" hidden></div>
+  </section>
+
+  <div id="toasts" aria-live="assertive"></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
